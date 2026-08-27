@@ -2,5 +2,7 @@
   "name": "AeroMaker - 航空機メーカー経営＆設計シミュレーター",
   "description": "航空機のCAD設計、風洞実験、テスト飛行と、工場生産・航空会社受注・財務経営を体験できる航空宇宙産業シミュレーションゲーム",
   "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }
