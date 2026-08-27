@@ -1,18 +1,1108 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>My Google AI Studio App</title>
-    <meta name="description" content="An application built with Google AI Studio." />
-    <meta property="og:title" content="My Google AI Studio App" />
-    <meta property="og:description" content="An application built with Google AI Studio." />
-    <meta property="og:type" content="website" />
-    <meta name="twitter:card" content="summary_large_image" />
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
-</html>
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aero Maker Simulator (AMS) | 航空宇宙OEM開発・経営シミュレーション</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  
+  <style>
+    body {
+      font-family: 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #0b1120;
+      color: #f8fafc;
+    }
+    .font-hud {
+      font-family: 'Chakra Petch', sans-serif;
+    }
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    
+    /* MHI Crimson Accent & Tech Glow */
+    .mhi-red-glow {
+      box-shadow: 0 0 20px rgba(225, 29, 72, 0.35);
+    }
+    .mhi-blue-glow {
+      box-shadow: 0 0 20px rgba(2, 132, 199, 0.35);
+    }
 
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+
+    .pulse-crimson {
+      animation: pulseCrimson 2s infinite;
+    }
+    @keyframes pulseCrimson {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-rose-600 selection:text-white">
+
+  <!-- ==================== HEADER / STATUS BAR ==================== -->
+  <header class="sticky top-0 z-40 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 shadow-2xl px-4 py-2.5">
+    <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
+      
+      <!-- Brand & Project Header -->
+      <div class="flex items-center gap-3.5">
+        <!-- MHI-style Hexagonal Monogram Logo -->
+        <div class="relative w-10 h-10 bg-gradient-to-br from-rose-600 via-rose-700 to-slate-900 rounded-lg flex items-center justify-center shadow-lg shadow-rose-600/30 border border-rose-500/50">
+          <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"></polygon>
+            <path d="m12 12-7-4"></path>
+            <path d="m12 12 7-4"></path>
+            <path d="M12 12v9"></path>
+          </svg>
+          <span class="absolute -bottom-1 -right-1 flex h-3 w-3">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-3 w-3 bg-rose-600"></span>
+          </span>
+        </div>
+
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-black tracking-widest text-rose-500 uppercase font-hud">AEROSPACE OEM DIVISION</span>
+            <span class="text-[10px] px-1.5 py-0.2 rounded bg-slate-800 text-slate-400 font-mono-tech border border-slate-700">MRJ/SpaceJet Project</span>
+          </div>
+          <h1 class="text-base font-black text-white tracking-wide font-hud flex items-center gap-2">
+            Aero Maker Simulator <span class="text-sky-400 text-xs font-mono-tech font-bold">AMS-v2.5</span>
+          </h1>
+        </div>
+      </div>
+
+      <!-- Telemetry Dashboard Numbers -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3 font-mono-tech text-xs">
+        
+        <!-- Year / Turn -->
+        <div class="bg-slate-950/80 px-3 py-1.5 rounded-lg border border-slate-800 flex items-center gap-2">
+          <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <div>
+            <span class="text-[9px] text-slate-500 uppercase block leading-none">時期 (Time)</span>
+            <strong id="hud-turn" class="text-sky-300 font-bold">1年目 上半期 (Turn 1/8)</strong>
+          </div>
+        </div>
+
+        <!-- Funds -->
+        <div class="bg-slate-950/80 px-3 py-1.5 rounded-lg border border-slate-800 flex items-center gap-2">
+          <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          <div>
+            <span class="text-[9px] text-slate-500 uppercase block leading-none">手元資金 (Cash)</span>
+            <strong id="hud-funds" class="text-emerald-400 font-bold">1,500 億円</strong>
+          </div>
+        </div>
+
+        <!-- TC Progress -->
+        <div class="bg-slate-950/80 px-3 py-1.5 rounded-lg border border-slate-800 flex items-center gap-2">
+          <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <div>
+            <span class="text-[9px] text-slate-500 uppercase block leading-none">型式証明 (TC MoC)</span>
+            <strong id="hud-tc" class="text-amber-300 font-bold">0.0 %</strong>
+          </div>
+        </div>
+
+        <!-- Backlog / Delivered -->
+        <div class="bg-slate-950/80 px-3 py-1.5 rounded-lg border border-slate-800 flex items-center gap-2">
+          <svg class="w-4 h-4 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          <div>
+            <span class="text-[9px] text-slate-500 uppercase block leading-none">受注残 / 納入実績</span>
+            <strong id="hud-sales" class="text-white font-bold">0 / 0 機</strong>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Quick Action Controls -->
+      <div class="flex items-center gap-2">
+        <button id="btn-sound" onclick="toggleSound()" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition" title="音声切替">
+          <span id="sound-icon">🔊</span>
+        </button>
+        <button onclick="resetGame()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-900/40 text-slate-300 hover:text-rose-300 border border-slate-700 hover:border-rose-600/50 text-xs font-hud font-bold transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          <span>リセット</span>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ==================== MAIN 3-PANE WORKSPACE ==================== -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+
+    <!-- ==================== PANE 1: LEFT - 機体設計・パラメータ選択 ==================== -->
+    <section class="lg:col-span-4 bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col justify-between space-y-4 shadow-xl">
+      <div class="space-y-4">
+        
+        <!-- Section Header -->
+        <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-4 bg-rose-600 rounded-sm"></span>
+            <h2 class="text-sm font-bold text-white font-hud uppercase tracking-wider">
+              1. 機体設計・トレードオフ選択 (Design Spec)
+            </h2>
+          </div>
+          <span id="design-locked-badge" class="text-[10px] px-2 py-0.5 rounded font-mono-tech font-bold bg-slate-800 text-slate-400 border border-slate-700">
+            設計変更可能
+          </span>
+        </div>
+
+        <!-- 1. 座席数セグメント (北米スコープクローズ) -->
+        <div class="space-y-1.5 bg-slate-950/70 p-3 rounded-xl border border-slate-800/80">
+          <div class="flex justify-between items-center text-xs">
+            <label class="font-bold text-slate-200 flex items-center gap-1.5">
+              <span>① 座席数セグメント (Scope Clause)</span>
+            </label>
+            <span id="badge-scope" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">
+              ✔ 北米規制適合 (76席/39t)
+            </span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button id="opt-seat-76" onclick="setSeat(76)" class="p-2.5 rounded-lg border text-left transition-all bg-rose-600/20 border-rose-500 text-white shadow-sm ring-1 ring-rose-500">
+              <div class="text-xs font-bold font-hud">76席仕様 (M100)</div>
+              <div class="text-[10px] text-slate-400 mt-0.5 leading-tight">米労使協定の壁をクリア。北米大手への納入可能。</div>
+            </button>
+            <button id="opt-seat-90" onclick="setSeat(90)" class="p-2.5 rounded-lg border text-left transition-all bg-slate-900 border-slate-700 text-slate-300 hover:border-slate-600">
+              <div class="text-xs font-bold font-hud">90席仕様 (M90)</div>
+              <div class="text-[10px] text-amber-300 mt-0.5 leading-tight">燃費最高だが北米規制に抵触。米国受注が激減。</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. 主翼・機体素材 -->
+        <div class="space-y-1.5 bg-slate-950/70 p-3 rounded-xl border border-slate-800/80">
+          <div class="flex justify-between items-center text-xs">
+            <label class="font-bold text-slate-200">② 主翼・胴体構造素材 (Material)</label>
+            <span class="text-[10px] font-mono-tech text-slate-400">CFRP vs アルミ</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button id="opt-mat-al" onclick="setMaterial('al')" class="p-2.5 rounded-lg border text-left transition-all bg-rose-600/20 border-rose-500 text-white ring-1 ring-rose-500">
+              <div class="text-xs font-bold font-hud">アルミニウム合金</div>
+              <div class="text-[10px] text-slate-400 mt-0.5 leading-tight">開発費 -200億円。確実な製造技術で設計変更リスク低。</div>
+            </button>
+            <button id="opt-mat-cfrp" onclick="setMaterial('cfrp')" class="p-2.5 rounded-lg border text-left transition-all bg-slate-900 border-slate-700 text-slate-300 hover:border-slate-600">
+              <div class="text-xs font-bold font-hud">CFRP炭素繊維複合材</div>
+              <div class="text-[10px] text-sky-300 mt-0.5 leading-tight">圧倒的軽量＆高燃費。開発費 +300億円、初期トラブル増。</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. エンジン推進系 -->
+        <div class="space-y-1.5 bg-slate-950/70 p-3 rounded-xl border border-slate-800/80">
+          <div class="flex justify-between items-center text-xs">
+            <label class="font-bold text-slate-200">③ 推進エンジン (Engine)</label>
+            <span class="text-[10px] font-mono-tech text-slate-400">GTF vs 従来型</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button id="opt-eng-conv" onclick="setEngine('conv')" class="p-2.5 rounded-lg border text-left transition-all bg-slate-900 border-slate-700 text-slate-300 hover:border-slate-600">
+              <div class="text-xs font-bold font-hud">従来型ターボファン</div>
+              <div class="text-[10px] text-slate-400 mt-0.5 leading-tight">安価で安定稼働。燃費・騒音は標準的。</div>
+            </button>
+            <button id="opt-eng-gtf" onclick="setEngine('gtf')" class="p-2.5 rounded-lg border text-left transition-all bg-rose-600/20 border-rose-500 text-white ring-1 ring-rose-500">
+              <div class="text-xs font-bold font-hud">次世代GTFエンジン</div>
+              <div class="text-[10px] text-emerald-300 mt-0.5 leading-tight">燃費+20%で引き合い大。開発初期の不具合リスクあり。</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- 4. アビオニクス・EWIS配線設計 (MRJ Historic Lesson) -->
+        <div class="space-y-1.5 bg-slate-950/70 p-3 rounded-xl border border-slate-800/80">
+          <div class="flex justify-between items-center text-xs">
+            <label class="font-bold text-slate-200 flex items-center gap-1">
+              <span>④ 配線アーキテクチャ (EWIS)</span>
+            </label>
+            <span id="badge-ewis" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">
+              ✔ FAA安全基準クリア
+            </span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button id="opt-ewis-bundled" onclick="setEWIS('bundled')" class="p-2.5 rounded-lg border text-left transition-all bg-slate-900 border-slate-700 text-slate-300 hover:border-slate-600">
+              <div class="text-xs font-bold text-rose-300 font-hud">集約型配線 (コスト優先)</div>
+              <div class="text-[10px] text-slate-400 mt-0.5 leading-tight">安価。審査で「FAR 25.1707不適合・900箇所再設計」リスク大。</div>
+            </button>
+            <button id="opt-ewis-separated" onclick="setEWIS('separated')" class="p-2.5 rounded-lg border text-left transition-all bg-rose-600/20 border-rose-500 text-white ring-1 ring-rose-500">
+              <div class="text-xs font-bold text-sky-300 font-hud">物理分離型EWIS (安全準拠)</div>
+              <div class="text-[10px] text-slate-300 mt-0.5 leading-tight">設計費+100億。配線干渉を排除しTC合格率が大幅向上。</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- 5. エンジニア体制 (DER登用) -->
+        <div class="space-y-1.5 bg-slate-950/70 p-3 rounded-xl border border-slate-800/80">
+          <div class="flex justify-between items-center text-xs">
+            <label class="font-bold text-slate-200">⑤ 開発エンジニア体制 (Engineering Team)</label>
+            <span class="text-[10px] font-mono-tech text-slate-400">認証ノウハウ</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button id="opt-der-domestic" onclick="setDER(false)" class="p-2.5 rounded-lg border text-left transition-all bg-slate-900 border-slate-700 text-slate-300 hover:border-slate-600">
+              <div class="text-xs font-bold font-hud">国内自前主義</div>
+              <div class="text-[10px] text-slate-400 mt-0.5 leading-tight">人件費安。民間機認証の文書化ノウハウ不足で遅延しやすい。</div>
+            </button>
+            <button id="opt-der-intl" onclick="setDER(true)" class="p-2.5 rounded-lg border text-left transition-all bg-rose-600/20 border-rose-500 text-white ring-1 ring-rose-500">
+              <div class="text-xs font-bold font-hud text-amber-300">国際認証チーム (海外DER登用)</div>
+              <div class="text-[10px] text-slate-300 mt-0.5 leading-tight">維持費 +15億円/半期。適合性証明(MoC)の進行速度が2倍に。</div>
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Live Calculated Airframe Matrix -->
+      <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-2 font-mono-tech text-xs">
+        <div class="flex justify-between text-slate-400 border-b border-slate-800/80 pb-1.5">
+          <span>航続距離: <strong id="spec-range" class="text-sky-300 font-bold">3,700 km</strong></span>
+          <span>燃費指数: <strong id="spec-fuel" class="text-emerald-400 font-bold">+20.0%</strong></span>
+        </div>
+        <div class="flex justify-between text-slate-400">
+          <span>機体総重量: <strong id="spec-weight" class="text-white font-bold">38.2 トン</strong></span>
+          <span>機体定価: <strong id="spec-price" class="text-amber-300 font-bold">48.0 億円</strong></span>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================== PANE 2: CENTER - 型式証明進捗と飛行試験・イベント ==================== -->
+    <section class="lg:col-span-4 bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col justify-between space-y-4 shadow-xl">
+      <div class="space-y-4">
+        
+        <!-- Section Header -->
+        <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-4 bg-sky-500 rounded-sm"></span>
+            <h2 class="text-sm font-bold text-white font-hud uppercase tracking-wider">
+              2. 飛行試験 & 型式証明審査 (Certification)
+            </h2>
+          </div>
+          <span class="text-[10px] px-2 py-0.5 rounded font-mono-tech bg-slate-800 text-sky-300 border border-slate-700">
+            Target: 4年(8ターン)以内
+          </span>
+        </div>
+
+        <!-- 2D Aircraft Blueprint Visualizer -->
+        <div class="relative w-full h-36 bg-slate-950 rounded-xl border border-slate-800 flex items-center justify-center overflow-hidden">
+          <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#38bdf8_1px,transparent_1px)] [background-size:12px_12px]"></div>
+          
+          <!-- Dynamic Vector Aircraft Silhouette -->
+          <svg id="svg-aircraft" class="w-48 h-28 text-slate-300 transition-all duration-500" viewBox="0 0 200 100" fill="none" stroke="currentColor">
+            <!-- Fuselage -->
+            <path id="svg-fuselage" d="M20,50 Q40,43 150,43 Q180,43 185,50 Q180,57 150,57 Q40,57 20,50 Z" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+            <!-- Cockpit Glass -->
+            <path d="M165,47 Q175,47 178,50 Q175,53 165,53 Z" fill="#0284c7"/>
+            <!-- Main Wings -->
+            <polygon id="svg-wings" points="110,43 85,12 102,12 135,43" fill="#334155" stroke="#38bdf8" stroke-width="1.5"/>
+            <polygon points="110,57 85,88 102,88 135,57" fill="#334155" stroke="#38bdf8" stroke-width="1.5"/>
+            <!-- Engines -->
+            <rect id="svg-engine-1" x="100" y="24" width="22" height="7" rx="3" fill="#e11d48" stroke="#f43f5e" stroke-width="1"/>
+            <rect id="svg-engine-2" x="100" y="69" width="22" height="7" rx="3" fill="#e11d48" stroke="#f43f5e" stroke-width="1"/>
+            <!-- Tail Wing -->
+            <polygon points="30,43 15,20 25,20 45,43" fill="#334155" stroke="#38bdf8" stroke-width="1.5"/>
+          </svg>
+
+          <div class="absolute bottom-2 right-3 text-[10px] font-mono-tech text-slate-500">
+            CAD/CAM Model: <span id="label-cad-name" class="text-slate-300 font-bold">M100-76 (GTF/EWIS-P)</span>
+          </div>
+        </div>
+
+        <!-- MoC Certification Mega Gauge -->
+        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2">
+          <div class="flex justify-between items-center text-xs">
+            <span class="font-bold text-slate-300 font-hud">型式証明 適合性証明 (MoC) 進捗</span>
+            <span id="label-moc-percent" class="font-mono-tech font-bold text-amber-300 text-sm">0.0 %</span>
+          </div>
+
+          <div class="w-full bg-slate-900 rounded-full h-3.5 overflow-hidden border border-slate-800 p-0.5">
+            <div id="bar-moc" class="bg-gradient-to-r from-rose-600 via-amber-500 to-emerald-500 h-full rounded-full transition-all duration-700" style="width: 0%;"></div>
+          </div>
+
+          <!-- Sub-Disciplines Indicators -->
+          <div class="grid grid-cols-4 gap-1.5 pt-2 text-[10px] font-mono-tech text-center">
+            <div class="p-1.5 bg-slate-900 rounded border border-slate-800">
+              <span class="text-slate-500 block">構造強度</span>
+              <strong id="gauge-struct" class="text-slate-300">0%</strong>
+            </div>
+            <div class="p-1.5 bg-slate-900 rounded border border-slate-800">
+              <span class="text-slate-500 block">空力飛行</span>
+              <strong id="gauge-aero" class="text-slate-300">0%</strong>
+            </div>
+            <div class="p-1.5 bg-slate-900 rounded border border-slate-800">
+              <span class="text-slate-500 block">推進GTF</span>
+              <strong id="gauge-eng" class="text-slate-300">0%</strong>
+            </div>
+            <div class="p-1.5 bg-slate-900 rounded border border-slate-800">
+              <span class="text-slate-500 block">EWIS配線</span>
+              <strong id="gauge-ewis" class="text-slate-300">0%</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Realtime Telemetry Flight Logs -->
+        <div class="space-y-1.5">
+          <div class="flex justify-between items-center">
+            <span class="text-xs font-bold text-slate-400 font-hud uppercase">インシデント & 審査イベントログ</span>
+            <span class="text-[10px] font-mono-tech text-slate-600">FAA / JCAB Audit Log</span>
+          </div>
+
+          <div id="log-box" class="bg-slate-950 p-3 rounded-xl border border-slate-800 h-44 overflow-y-auto font-mono-tech text-xs space-y-2 text-slate-300">
+            <div class="text-sky-400">
+              [開発開始] 国産リージョナルジェット開発プロジェクトが発足しました。初期資金: 1,500億円。
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Main Turn Advance Button -->
+      <div class="pt-2">
+        <button id="btn-advance-turn" onclick="advanceTurn()" class="w-full py-3.5 px-4 bg-gradient-to-r from-rose-600 via-rose-700 to-slate-900 hover:from-rose-500 hover:to-slate-800 text-white font-black text-sm font-hud rounded-xl shadow-lg shadow-rose-600/30 flex items-center justify-center gap-2 border border-rose-500/50 active:scale-[0.98] transition-all">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          <span id="btn-advance-text">飛行試験を実施し、半年進める (Turn 1 → 2)</span>
+        </button>
+      </div>
+
+    </section>
+
+    <!-- ==================== PANE 3: RIGHT - 財務状況とエアライン受注ログ ==================== -->
+    <section class="lg:col-span-4 bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col justify-between space-y-4 shadow-xl">
+      <div class="space-y-4">
+        
+        <!-- Section Header -->
+        <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-4 bg-emerald-500 rounded-sm"></span>
+            <h2 class="text-sm font-bold text-white font-hud uppercase tracking-wider">
+              3. 財務収支 & エアライン受注 (Sales & Finance)
+            </h2>
+          </div>
+          <span class="text-[10px] px-2 py-0.5 rounded font-mono-tech bg-slate-800 text-emerald-400 border border-slate-700">
+            目標: 累計500機販売
+          </span>
+        </div>
+
+        <!-- Airline Customers List -->
+        <div class="space-y-2">
+          <span class="text-xs font-bold text-slate-400 font-hud block">主要エアライン契約状況 (Airline Customers)</span>
+          
+          <!-- North America Major -->
+          <div class="p-2.5 bg-slate-950 rounded-xl border border-slate-800 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="text-lg">🇺🇸</span>
+              <div>
+                <strong class="text-xs text-white block">米トランスステーツ航空</strong>
+                <span class="text-[10px] text-slate-400 font-mono-tech">最大市場 (スコープクローズ制限有)</span>
+              </div>
+            </div>
+            <div class="text-right font-mono-tech">
+              <strong id="orders-na" class="text-xs text-amber-300">0 機</strong>
+              <span class="text-[9px] text-slate-500 block">仮発注枠: 100機</span>
+            </div>
+          </div>
+
+          <!-- European Regional -->
+          <div class="p-2.5 bg-slate-950 rounded-xl border border-slate-800 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="text-lg">🇪🇺</span>
+              <div>
+                <strong class="text-xs text-white block">欧州シティホッパー航空</strong>
+                <span class="text-[10px] text-slate-400 font-mono-tech">低騒音・低燃費重視</span>
+              </div>
+            </div>
+            <div class="text-right font-mono-tech">
+              <strong id="orders-eu" class="text-xs text-amber-300">0 機</strong>
+              <span class="text-[9px] text-slate-500 block">仮発注枠: 60機</span>
+            </div>
+          </div>
+
+          <!-- Japan Domestic (Launch Customer) -->
+          <div class="p-2.5 bg-slate-950 rounded-xl border border-slate-800 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="text-lg">🇯🇵</span>
+              <div>
+                <strong class="text-xs text-white block">全日本エアウェイズ (ANA)</strong>
+                <span class="text-[10px] text-slate-400 font-mono-tech">ローンチカスタマー</span>
+              </div>
+            </div>
+            <div class="text-right font-mono-tech">
+              <strong id="orders-jp" class="text-xs text-emerald-400">25 機 (確約)</strong>
+              <span class="text-[9px] text-emerald-500/80 block">手付金受領済</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Semi-Annual Cashflow Breakdown -->
+        <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-2 font-mono-tech text-xs">
+          <div class="flex justify-between items-center pb-1 border-b border-slate-800">
+            <span class="text-slate-400">直近半期 納入売上高:</span>
+            <strong id="fin-delivery-rev" class="text-emerald-400">+0 億円</strong>
+          </div>
+          <div class="flex justify-between items-center text-rose-300">
+            <span>飛行試験＆開発維持費:</span>
+            <strong id="fin-dev-cost">-80 億円</strong>
+          </div>
+          <div class="flex justify-between items-center text-rose-300">
+            <span>DER国際認証チーム顧問料:</span>
+            <strong id="fin-der-cost">-15 億円</strong>
+          </div>
+          <div class="flex justify-between items-center text-rose-300">
+            <span>突発的設計変更改修費:</span>
+            <strong id="fin-fix-cost">-0 億円</strong>
+          </div>
+          <div class="flex justify-between items-center pt-1.5 border-t border-slate-800 font-bold text-sm">
+            <span class="text-slate-200">半期収支 (Net Cashflow):</span>
+            <strong id="fin-net" class="text-rose-400">-95 億円</strong>
+          </div>
+        </div>
+
+        <!-- Production Rate Status -->
+        <div class="bg-slate-950/80 p-3 rounded-xl border border-slate-800/80 flex items-center justify-between text-xs font-mono-tech">
+          <div>
+            <span class="text-slate-500 block text-[10px]">量産工場レート</span>
+            <strong id="label-prod-rate" class="text-slate-300">準備中 (TC取得後に稼働)</strong>
+          </div>
+          <div class="text-right">
+            <span class="text-slate-500 block text-[10px]">累積納入達成率</span>
+            <strong id="label-delivery-goal" class="text-amber-300">0 / 500 機 (0.0%)</strong>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Pitch to Airlines Action Button -->
+      <div class="pt-2">
+        <button id="btn-pitch" onclick="pitchAirlines()" class="w-full py-2.5 px-4 bg-slate-800 hover:bg-slate-700 text-sky-300 hover:text-white font-bold text-xs font-hud rounded-xl border border-slate-700 transition flex items-center justify-center gap-1.5">
+          <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+          <span>エアラインへ機体PR・追加受注の獲得交渉</span>
+        </button>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ==================== GAME OVER & VICTORY MODAL ==================== -->
+  <div id="modal-container" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-lg w-full p-6 sm:p-8 space-y-6 shadow-2xl text-center relative overflow-hidden">
+      
+      <!-- Top Color Accent -->
+      <div id="modal-accent-bar" class="absolute top-0 left-0 right-0 h-2 bg-rose-600"></div>
+
+      <div id="modal-icon-wrapper" class="w-20 h-20 mx-auto rounded-2xl bg-rose-600/20 border border-rose-500/50 flex items-center justify-center text-4xl shadow-lg">
+        🛩️
+      </div>
+
+      <div class="space-y-2">
+        <h3 id="modal-title" class="text-2xl font-black text-white font-hud tracking-wide"></h3>
+        <p id="modal-subtitle" class="text-xs font-mono-tech text-rose-400 uppercase tracking-widest"></p>
+      </div>
+
+      <p id="modal-desc" class="text-xs sm:text-sm text-slate-300 leading-relaxed text-left bg-slate-950 p-4 rounded-xl border border-slate-800 font-mono-tech"></p>
+
+      <div class="pt-2">
+        <button onclick="resetGame()" class="w-full py-3.5 bg-gradient-to-r from-rose-600 to-rose-700 hover:from-rose-500 text-white font-bold text-xs font-hud rounded-xl shadow-lg shadow-rose-600/40 transition active:scale-95">
+          プロジェクトを初期状態から再挑戦する (Restart)
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ==================== COMPLETE JAVASCRIPT GAME ENGINE ==================== -->
+  <script>
+    // --- AUDIO SYNTHESIZER (WEB AUDIO API) ---
+    const Sound = {
+      ctx: null,
+      enabled: true,
+      init() {
+        if (!this.ctx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) this.ctx = new AudioContextClass();
+        }
+      },
+      click() {
+        if (!this.enabled || !this.ctx) return;
+        try {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(900, this.ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(300, this.ctx.currentTime + 0.04);
+          gain.gain.setValueAtTime(0.06, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.04);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + 0.04);
+        } catch(e) {}
+      },
+      flight() {
+        if (!this.enabled || !this.ctx) return;
+        try {
+          const bufferSize = this.ctx.sampleRate * 0.35;
+          const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = Math.random() * 2 - 1;
+          }
+          const noise = this.ctx.createBufferSource();
+          noise.buffer = buffer;
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(400, this.ctx.currentTime);
+          filter.frequency.exponentialRampToValueAtTime(1400, this.ctx.currentTime + 0.35);
+          const gain = this.ctx.createGain();
+          gain.gain.setValueAtTime(0.1, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.35);
+          noise.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.ctx.destination);
+          noise.start();
+        } catch(e) {}
+      },
+      success() {
+        if (!this.enabled || !this.ctx) return;
+        try {
+          const now = this.ctx.currentTime;
+          [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.frequency.setValueAtTime(f, now + i * 0.08);
+            gain.gain.setValueAtTime(0.08, now + i * 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.3);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now + i * 0.08);
+            osc.stop(now + i * 0.08 + 0.3);
+          });
+        } catch(e) {}
+      },
+      alert() {
+        if (!this.enabled || !this.ctx) return;
+        try {
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(300, now);
+          osc.frequency.setValueAtTime(180, now + 0.12);
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        } catch(e) {}
+      }
+    };
+
+    function toggleSound() {
+      Sound.init();
+      Sound.enabled = !Sound.enabled;
+      document.getElementById('sound-icon').textContent = Sound.enabled ? '🔊' : '🔇';
+    }
+
+    // --- GAME STATE ---
+    const Game = {
+      turn: 1,           // 1 turn = 0.5 year (Semi-annual)
+      maxTurns: 16,      // 8 years max deadline
+      targetTurn: 8,     // 4 years ideal target
+      funds: 1500,       // 1,500 億円 initial
+      tcProgress: 0,     // 0 to 100%
+      tcCertified: false,
+      totalDelivered: 0,
+      targetDelivered: 500,
+      
+      // Design Params
+      design: {
+        seat: 76,         // 76 or 90
+        material: 'al',   // 'al' or 'cfrp'
+        engine: 'gtf',    // 'conv' or 'gtf'
+        ewis: 'separated',// 'bundled' or 'separated'
+        der: true         // true: International DER, false: Domestic only
+      },
+
+      // Sub-Disciplines Progress
+      disciplines: {
+        struct: 0,
+        aero: 0,
+        eng: 0,
+        ewis: 0
+      },
+
+      // Airline Backlogs
+      orders: {
+        na: 0,
+        eu: 0,
+        jp: 25
+      },
+
+      // Last Turn Financial Record
+      lastFin: {
+        revenue: 0,
+        devCost: 80,
+        derCost: 15,
+        fixCost: 0,
+        net: -95
+      },
+
+      gameOver: false
+    };
+
+    // --- DESIGN CALCULATIONS ---
+    function calculateSpecs() {
+      const d = Game.design;
+      
+      // Weight
+      let weight = d.seat === 76 ? 38.2 : 44.5;
+      if (d.material === 'cfrp') weight -= 3.2;
+
+      // Fuel Efficiency Index
+      let fuel = 0;
+      if (d.engine === 'gtf') fuel += 20;
+      if (d.material === 'cfrp') fuel += 15;
+
+      // Range
+      let range = d.seat === 76 ? 3700 : 3300;
+      if (d.material === 'cfrp') range += 400;
+      if (d.engine === 'gtf') range += 300;
+
+      // Unit Price (億円)
+      let price = d.seat === 76 ? 48.0 : 56.0;
+      if (d.material === 'cfrp') price += 4.0;
+      if (d.engine === 'gtf') price += 3.0;
+
+      return { weight: weight.toFixed(1), fuel: fuel.toFixed(1), range, price: price.toFixed(1) };
+    }
+
+    // --- UI UPDATERS ---
+    function updateUI() {
+      const specs = calculateSpecs();
+
+      // Top HUD Bar
+      const year = Math.floor((Game.turn - 1) / 2) + 1;
+      const half = (Game.turn - 1) % 2 === 0 ? '上半期' : '下半期';
+      document.getElementById('hud-turn').textContent = `${year}年目 ${half} (Turn ${Game.turn}/${Game.maxTurns})`;
+      document.getElementById('hud-funds').textContent = `${Game.funds.toLocaleString()} 億円`;
+      document.getElementById('hud-funds').className = `font-bold ${Game.funds < 300 ? 'text-rose-400 animate-pulse' : 'text-emerald-400'}`;
+      
+      document.getElementById('hud-tc').textContent = `${Game.tcProgress.toFixed(1)} %`;
+      document.getElementById('hud-tc').className = `font-bold ${Game.tcCertified ? 'text-emerald-400' : 'text-amber-300'}`;
+
+      const totalOrders = Game.orders.na + Game.orders.eu + Game.orders.jp;
+      document.getElementById('hud-sales').textContent = `${Game.totalDelivered} / ${totalOrders} 機`;
+
+      // Pane 1 Specs
+      document.getElementById('spec-range').textContent = `${specs.range} km`;
+      document.getElementById('spec-fuel').textContent = `+${specs.fuel}%`;
+      document.getElementById('spec-weight').textContent = `${specs.weight} トン`;
+      document.getElementById('spec-price').textContent = `${specs.price} 億円`;
+
+      // Scope Clause Badge
+      const isScope = Game.design.seat === 76 && parseFloat(specs.weight) <= 39.0;
+      const badgeScope = document.getElementById('badge-scope');
+      if (isScope) {
+        badgeScope.textContent = '✔ 北米規制適合 (76席/39t)';
+        badgeScope.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/40';
+      } else {
+        badgeScope.textContent = '⚠ 北米規制超過 (米大手受注不可)';
+        badgeScope.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-400 border border-rose-500/40';
+      }
+
+      // Pane 2 Gauges
+      document.getElementById('label-moc-percent').textContent = `${Game.tcProgress.toFixed(1)} %`;
+      document.getElementById('bar-moc').style.width = `${Math.min(100, Game.tcProgress)}%`;
+
+      document.getElementById('gauge-struct').textContent = `${Math.round(Game.disciplines.struct)}%`;
+      document.getElementById('gauge-aero').textContent = `${Math.round(Game.disciplines.aero)}%`;
+      document.getElementById('gauge-eng').textContent = `${Math.round(Game.disciplines.eng)}%`;
+      document.getElementById('gauge-ewis').textContent = `${Math.round(Game.disciplines.ewis)}%`;
+
+      // CAD Blueprint name
+      const cadName = `M${Game.design.seat === 76 ? '100' : '90'}-${Game.design.seat} (${Game.design.material.toUpperCase()}/${Game.design.engine.toUpperCase()})`;
+      document.getElementById('label-cad-name').textContent = cadName;
+
+      // Pane 3 Orders & Financials
+      document.getElementById('orders-na').textContent = `${Game.orders.na} 機`;
+      document.getElementById('orders-eu').textContent = `${Game.orders.eu} 機`;
+      document.getElementById('orders-jp').textContent = `${Game.orders.jp} 機 (確約)`;
+
+      document.getElementById('fin-delivery-rev').textContent = `+${Game.lastFin.revenue} 億円`;
+      document.getElementById('fin-dev-cost').textContent = `-${Game.lastFin.devCost} 億円`;
+      document.getElementById('fin-der-cost').textContent = `-${Game.lastFin.derCost} 億円`;
+      document.getElementById('fin-fix-cost').textContent = `-${Game.lastFin.fixCost} 億円`;
+      document.getElementById('fin-net').textContent = `${Game.lastFin.net >= 0 ? '+' : ''}${Game.lastFin.net} 億円`;
+      document.getElementById('fin-net').className = `font-bold ${Game.lastFin.net >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+
+      document.getElementById('label-delivery-goal').textContent = `${Game.totalDelivered} / ${Game.targetDelivered} 機 (${((Game.totalDelivered / Game.targetDelivered)*100).toFixed(1)}%)`;
+      document.getElementById('label-prod-rate').textContent = Game.tcCertified ? '稼働中 (毎半期 24機 納入)' : '準備中 (TC取得後に稼働)';
+
+      // Turn Button Text
+      const btnAdvance = document.getElementById('btn-advance-text');
+      if (Game.tcCertified) {
+        btnAdvance.textContent = `量産・納入サイクルを実行 (Turn ${Game.turn} → ${Game.turn + 1})`;
+      } else {
+        btnAdvance.textContent = `飛行試験を実施し、半年進める (Turn ${Game.turn} → ${Game.turn + 1})`;
+      }
+
+      // Design Lock status
+      if (Game.tcCertified) {
+        document.getElementById('design-locked-badge').textContent = '型式証明確定 (設計凍結)';
+        document.getElementById('design-locked-badge').className = 'text-[10px] px-2 py-0.5 rounded font-mono-tech font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40';
+      }
+    }
+
+    // --- DESIGN BUTTON HANDLERS ---
+    function setSeat(val) {
+      if (Game.tcCertified) return;
+      Sound.click();
+      Game.design.seat = val;
+      document.getElementById('opt-seat-76').className = val === 76 ? 'p-2.5 rounded-lg border text-left transition-all bg-rose-600/20 border-rose-500 text-white ring-1 ring-rose-500' : 'p-2.5 rounded-lg border text-left transition-all bg-slate-900 border-slate-700 text-slate-300 hover:border-slate-600';
+      document.getElementById('opt-seat-90').className = val === 90 ? 'p-2.5 rounded-lg border text-left transition-all bg-rose-600/20 border-rose-500 text-white ring-1 ring-rose-500' : 'p-2.5 rounded-lg border text-left transition-all bg-slate-900 border-slate-700 text-slate-300 hover:border-slate-600';
+      updateUI();
+    }
+
+    function setMaterial(val) {
+      if (Game.tcCertified) return;
+      Sound.click();
+      Game.design.material = val;
+      document.getElementById('opt-mat-al').className = val === 'al' ? 'p-2.5 rounded-lg border text-left transition-all bg-rose-600/20 border-rose-500 text-white ring-1 ring-rose-500' : 'p-2.5 rounded-lg border text-left transition-all bg-slate-900 border-slate-700 text-slate-300 hover:border-slate-600';
+      document.getElementById('opt-mat-cfrp').className = val === 'cfrp' ? 'p-2.5 rounded-lg border text-left transition-all bg-rose-600/20 border-rose-500 text-white ring-1 ring-rose-500' : 'p-2.5 rounded-lg border text-left transition-all bg-slate-900 border-slate-700 text-slate-300 hover:border-slate-600';
+      updateUI();
+    }
+
+    function setEngine(val) {
+      if (Game.tcCertified) return;
+      Sound.click();
+      Game.design.engine = val;
+      document.getElementById('opt-eng-conv').className = val === 'conv' ? 'p-2.5 rounded-lg border text-left transition-all bg-rose-600/20 border-rose-500 text-white ring-1 ring-rose-500' : 'p-2.5 rounded-lg border text-left transition-all bg-slate-900 border-slate-700 text-slate-300 hover:border-slate-600';
+      document.getElementById('opt-eng-gtf').className = val === 'gtf' ? 'p-2.5 rounded-lg border text-left transition-all bg-rose-600/20 border-rose-500 text-white ring-1 ring-rose-500' : 'p-2.5 rounded-lg border text-left transition-all bg-slate-900 border-slate-700 text-slate-300 hover:border-slate-600';
+      updateUI();
+    }
+
+    function setEWIS(val) {
+      if (Game.tcCertified) return;
+      Sound.click();
+      Game.design.ewis = val;
+      document.getElementById('opt-ewis-bundled').className = val === 'bundled' ? 'p-2.5 rounded-lg border text-left transition-all bg-rose-600/20 border-rose-500 text-white ring-1 ring-rose-500' : 'p-2.5 rounded-lg border text-left transition-all bg-slate-900 border-slate-700 text-slate-300 hover:border-slate-600';
+      document.getElementById('opt-ewis-separated').className = val === 'separated' ? 'p-2.5 rounded-lg border text-left transition-all bg-rose-600/20 border-rose-500 text-white ring-1 ring-rose-500' : 'p-2.5 rounded-lg border text-left transition-all bg-slate-900 border-slate-700 text-slate-300 hover:border-slate-600';
+      
+      const badge = document.getElementById('badge-ewis');
+      if (val === 'separated') {
+        badge.textContent = '✔ FAA安全基準クリア';
+        badge.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/40';
+      } else {
+        badge.textContent = '⚠ 900箇所改修リスク大';
+        badge.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-400 border border-rose-500/40';
+      }
+      updateUI();
+    }
+
+    function setDER(val) {
+      if (Game.tcCertified) return;
+      Sound.click();
+      Game.design.der = val;
+      document.getElementById('opt-der-domestic').className = !val ? 'p-2.5 rounded-lg border text-left transition-all bg-rose-600/20 border-rose-500 text-white ring-1 ring-rose-500' : 'p-2.5 rounded-lg border text-left transition-all bg-slate-900 border-slate-700 text-slate-300 hover:border-slate-600';
+      document.getElementById('opt-der-intl').className = val ? 'p-2.5 rounded-lg border text-left transition-all bg-rose-600/20 border-rose-500 text-white ring-1 ring-rose-500' : 'p-2.5 rounded-lg border text-left transition-all bg-slate-900 border-slate-700 text-slate-300 hover:border-slate-600';
+      updateUI();
+    }
+
+    // --- LOGGING HELPER ---
+    function addLog(text, type = 'info') {
+      const box = document.getElementById('log-box');
+      const div = document.createElement('div');
+      const year = Math.floor((Game.turn - 1) / 2) + 1;
+      const half = (Game.turn - 1) % 2 === 0 ? '上' : '下';
+      const timeStr = `[${year}年${half}]`;
+
+      if (type === 'danger') {
+        div.className = 'text-rose-400 font-bold';
+        div.textContent = `🚨 ${timeStr} ${text}`;
+      } else if (type === 'success') {
+        div.className = 'text-emerald-400 font-bold';
+        div.textContent = `✨ ${timeStr} ${text}`;
+      } else if (type === 'warn') {
+        div.className = 'text-amber-400';
+        div.textContent = `⚠️ ${timeStr} ${text}`;
+      } else {
+        div.className = 'text-slate-300';
+        div.textContent = `ℹ️ ${timeStr} ${text}`;
+      }
+
+      box.prepend(div);
+    }
+
+    // --- PITCH TO AIRLINES ---
+    function pitchAirlines() {
+      Sound.click();
+      const specs = calculateSpecs();
+      const isScope = Game.design.seat === 76 && parseFloat(specs.weight) <= 39.0;
+      
+      let newOrders = 0;
+
+      // North America Pitch
+      if (isScope) {
+        if (Game.orders.na < 100) {
+          const gain = Math.min(25, 100 - Game.orders.na);
+          Game.orders.na += gain;
+          newOrders += gain;
+          addLog(`米トランスステーツ航空がスコープクローズ適合を評価し、+${gain}機の仮発注を締結！`, 'success');
+        } else {
+          addLog('米トランスステーツ航空の最大発注枠(100機)を満たしています。');
+        }
+      } else {
+        addLog('米トランスステーツ航空: 「90席/39t超過の機体は労使協定違反となるため発注できない」と拒絶されました。', 'danger');
+      }
+
+      // Europe Pitch
+      if (Game.design.engine === 'gtf') {
+        if (Game.orders.eu < 60) {
+          const gain = Math.min(20, 60 - Game.orders.eu);
+          Game.orders.eu += gain;
+          newOrders += gain;
+          addLog(`欧州シティホッパー航空がGTFの低騒音・低燃費を評価し、+${gain}機の仮発注！`, 'success');
+        }
+      } else {
+        addLog('欧州シティホッパー航空: 「EU主要空港の騒音課徴金を回避するため、GTFエンジンでなければ採用困難」とのこと。', 'warn');
+      }
+
+      if (newOrders > 0) {
+        Sound.success();
+      }
+      updateUI();
+    }
+
+    // --- ADVANCE TURN (CORE SIMULATION STEP) ---
+    function advanceTurn() {
+      if (Game.gameOver) return;
+      Sound.init();
+      Sound.flight();
+
+      // 1. Calculate Base Expenses
+      let devCost = 70;
+      let derCost = Game.design.der ? 15 : 0;
+      let fixCost = 0;
+      let deliveryRevenue = 0;
+
+      // 2. Flight Test & MoC Certification Progression (Pre-TC)
+      if (!Game.tcCertified) {
+        // DER multiplier: 2.0x vs 1.0x
+        let progressSpeed = Game.design.der ? 24.0 : 12.0;
+
+        // Penalty for Material / Engine initial hurdles
+        if (Game.design.material === 'cfrp' && Game.disciplines.struct < 50) {
+          progressSpeed *= 0.85; // CFRP learning curve
+        }
+
+        // Advance Disciplines
+        Game.disciplines.struct = Math.min(100, Game.disciplines.struct + progressSpeed * (0.8 + Math.random()*0.4));
+        Game.disciplines.aero = Math.min(100, Game.disciplines.aero + progressSpeed * (0.8 + Math.random()*0.4));
+        Game.disciplines.eng = Math.min(100, Game.disciplines.eng + progressSpeed * (0.8 + Math.random()*0.4));
+        Game.disciplines.ewis = Math.min(100, Game.disciplines.ewis + progressSpeed * (0.8 + Math.random()*0.4));
+
+        // Total MoC
+        Game.tcProgress = (Game.disciplines.struct + Game.disciplines.aero + Game.disciplines.eng + Game.disciplines.ewis) / 4;
+
+        // Random Historical Events (MRJ Lessons)
+        // EWIS 900 Redesign Disaster Risk
+        if (Game.design.ewis === 'bundled' && Game.tcProgress >= 40 && Game.disciplines.ewis < 90) {
+          const failRoll = Math.random();
+          if (failRoll < 0.45) {
+            fixCost += 280; // 280億円改修費
+            Game.disciplines.ewis = Math.max(10, Game.disciplines.ewis - 35);
+            Game.tcProgress = (Game.disciplines.struct + Game.disciplines.aero + Game.disciplines.eng + Game.disciplines.ewis) / 4;
+            addLog('【重大指摘】FAA審査でFAR 25.1707配線分離不適合を指摘！900箇所の電気配線再設計が発生(-280億円 / 進捗後退)', 'danger');
+            Sound.alert();
+          }
+        }
+
+        // Engine Combustor / Blade issue
+        if (Game.design.engine === 'gtf' && Game.disciplines.eng < 60 && Math.random() < 0.25) {
+          fixCost += 80;
+          addLog('GTFエンジンの高高度燃焼試験で軽微な燃焼振動。改修対応を実施(-80億円)', 'warn');
+        }
+
+        // CFRP Delamination Test
+        if (Game.design.material === 'cfrp' && Game.disciplines.struct < 60 && Math.random() < 0.25) {
+          fixCost += 60;
+          addLog('主翼CFRP複合材の破壊強度試験で層間剥離を確認。補強設計を実施(-60億円)', 'warn');
+        }
+
+        // Normal Flight Test Log
+        if (fixCost === 0) {
+          addLog(`飛行試験を順調に消化。飛行時間累計が進行し、MoC適合性証明が ${Game.tcProgress.toFixed(1)}% に到達。`, 'info');
+        }
+
+        // Check TC Certification (100%)
+        if (Game.tcProgress >= 99.9) {
+          Game.tcProgress = 100.0;
+          Game.tcCertified = true;
+          Sound.success();
+          addLog('🎉【祝・型式証明取得！】国土交通省(JCAB)および米連邦航空局(FAA)より型式証明(TC)が正式交付されました！量産納入を開始します！', 'success');
+        }
+      } 
+      // 3. Post-TC Production & Delivery Phase
+      else {
+        const specs = calculateSpecs();
+        const totalBacklog = (Game.orders.na + Game.orders.eu + Game.orders.jp) - Game.totalDelivered;
+        const capacityPerTurn = 24; // 24 planes delivered per half-year (4 planes/month)
+
+        if (totalBacklog > 0) {
+          const deliverCount = Math.min(capacityPerTurn, totalBacklog);
+          Game.totalDelivered += deliverCount;
+          
+          // Revenue per plane = Price (48〜56億円)
+          deliveryRevenue = Math.round(deliverCount * parseFloat(specs.price));
+          addLog(`量産ライン稼働: ${deliverCount}機の機体をエアラインへ納入！売上高 +${deliveryRevenue}億円を計上。`, 'success');
+        } else {
+          addLog('量産納入可能な受注バックログがありません。エアラインへ追加営業を行ってください。', 'warn');
+        }
+      }
+
+      // 4. Financial Calculations
+      const netCashflow = deliveryRevenue - (devCost + derCost + fixCost);
+      Game.funds += netCashflow;
+
+      Game.lastFin = {
+        revenue: deliveryRevenue,
+        devCost: devCost,
+        derCost: derCost,
+        fixCost: fixCost,
+        net: netCashflow
+      };
+
+      // 5. Turn Progression
+      Game.turn += 1;
+
+      // 6. Check Win/Loss Conditions
+      checkGameStatus();
+      updateUI();
+    }
+
+    // --- VICTORY & GAME OVER CHECKER ---
+    function checkGameStatus() {
+      // Bankruptcy Loss
+      if (Game.funds <= 0) {
+        Game.gameOver = true;
+        Sound.alert();
+        showModal(
+          '開発中止・事業清算 (Project Frozen)',
+          'BANKRUPTCY & CANCELLATION',
+          `手元資金が枯渇（残高: ${Game.funds}億円）し、巨額の開発費・改修費を支えきれず開発凍結に追い込まれました。\n\n【敗因の教訓】\n・度重なる配線（EWIS）の設計変更や認証遅延によるキャッシュアウト\n・北米スコープクローズ制限による大口顧客の受注逸失\n・認証ノウハウ不足による適合性証明の長期化`,
+          '#e11d48'
+        );
+        return;
+      }
+
+      // Time Over Loss (Max 16 turns / 8 years without TC)
+      if (Game.turn > Game.maxTurns && !Game.tcCertified) {
+        Game.gameOver = true;
+        Sound.alert();
+        showModal(
+          '開発期間超過・市場機会喪失 (Time Over)',
+          'MARKET WINDOW CLOSED',
+          `開発着手から8年が経過しても型式証明（TC）を取得できず、エアライン各社から契約解除・違約金請求が発生。プロジェクトは開発中止となりました。\n\n【教訓】民間航空機開発では、国際的な認証専門家（DER）の積極登用と、最新の安全基準（FAR 25）を見越した初期設計が成否を分けます。`,
+          '#e11d48'
+        );
+        return;
+      }
+
+      // Victory Condition: TC Certified & 500 Planes Delivered & Profitable
+      if (Game.tcCertified && Game.totalDelivered >= Game.targetDelivered && Game.funds > 1500) {
+        Game.gameOver = true;
+        Sound.success();
+        showModal(
+          '事業黒字化・世界三大OEM達成！ (Mission Complete)',
+          'COMMERCIAL SUCCESS & BREAKTHROUGH',
+          `おめでとうございます！国産リージョナルジェットの型式証明取得から累計500機の量産納入を達成し、初期投資1,500億円を完全に回収・大幅黒字化（残高: ${Game.funds.toLocaleString()}億円）を達成しました！\n\nボーイング、エアバスに並ぶ世界的な民間航空機OEMとしての地位を確立しました。`,
+          '#10b981'
+        );
+      }
+    }
+
+    function showModal(title, subtitle, desc, barColor) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-subtitle').textContent = subtitle;
+      document.getElementById('modal-desc').textContent = desc;
+      document.getElementById('modal-accent-bar').style.backgroundColor = barColor;
+      document.getElementById('modal-container').classList.remove('hidden');
+      document.getElementById('modal-container').classList.add('flex');
+    }
+
+    // --- RESET GAME ---
+    function resetGame() {
+      Sound.init();
+      Sound.click();
+      Game.turn = 1;
+      Game.funds = 1500;
+      Game.tcProgress = 0;
+      Game.tcCertified = false;
+      Game.totalDelivered = 0;
+      Game.gameOver = false;
+      
+      Game.design = {
+        seat: 76,
+        material: 'al',
+        engine: 'gtf',
+        ewis: 'separated',
+        der: true
+      };
+
+      Game.disciplines = {
+        struct: 0,
+        aero: 0,
+        eng: 0,
+        ewis: 0
+      };
+
+      Game.orders = {
+        na: 0,
+        eu: 0,
+        jp: 25
+      };
+
+      Game.lastFin = {
+        revenue: 0,
+        devCost: 80,
+        derCost: 15,
+        fixCost: 0,
+        net: -95
+      };
+
+      document.getElementById('modal-container').classList.add('hidden');
+      document.getElementById('modal-container').classList.remove('flex');
+      
+      const logBox = document.getElementById('log-box');
+      logBox.innerHTML = '<div class="text-sky-400">[開発開始] 国産リージョナルジェット開発プロジェクトが発足しました。初期資金: 1,500億円。</div>';
+
+      setSeat(76);
+      setMaterial('al');
+      setEngine('gtf');
+      setEWIS('separated');
+      setDER(true);
+
+      updateUI();
+    }
+
+    // Initialize on Page Load
+    window.addEventListener('DOMContentLoaded', () => {
+      resetGame();
+    });
+  </script>
+</body>
+</html>
