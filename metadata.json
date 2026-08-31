@@ -1,6 +1,6 @@
 {
-  "name": "AeroMaker - 航空機メーカー経営＆設計シミュレーター",
-  "description": "航空機のCAD設計、風洞実験、テスト飛行と、工場生産・航空会社受注・財務経営を体験できる航空宇宙産業シミュレーションゲーム",
+  "name": "大空フライト物語 - ひこうき開発シミュレーション",
+  "description": "名機を作って大空へ！社員を育てて最新鋭の旅客機を企画・開発・販売するカイロソフト風の航空機メーカー経営シミュレーションゲーム",
   "requestFramePermissions": [],
   "majorCapabilities": [
     "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"

@@ -1,244 +1,200 @@
-export type EngineType =
-  | 'turboprop'
-  | 'turbofan_low'
-  | 'turbofan_high'
-  | 'geared_turbofan'
-  | 'open_rotor'
-  | 'hydrogen_turbofan'
-  | 'electric_hybrid'
-  | 'supersonic_turbojet';
+// カイロソフト風 航空機メーカー開発シミュレーション「大空フライト物語」型定義
 
-export type FuselageMaterial =
-  | 'aluminum_alloy'
-  | 'al_li_alloy'
-  | 'carbon_composite'
-  | 'advanced_thermoplastic';
+export type GameSpeed = 0 | 1 | 2 | 3;
 
-export type WingletType = 'none' | 'canted' | 'blended' | 'split_scimitar' | 'raked_tip';
-export type TailType = 'conventional' | 't_tail' | 'v_tail' | 'twin_vertical';
-export type EnginePosition = 'underwing' | 'rear_fuselage' | 'wing_turboprop';
+// 社員の職業
+export type StaffJob = 
+  | 'designer'    // 航空設計士 (設計力↑)
+  | 'engineer'    // エンジニア (技術力↑)
+  | 'interior'    // キャビンデザイナー (センス↑)
+  | 'pilot'       // テストパイロット (安全性・デバッグ↑)
+  | 'sales'       // 営業マン (販売力・契約↑)
+  | 'craftsman'   // 航空職人 (品質・全体バランス↑)
+  | 'director';   // 総合ディレクター (ひらめき・全ステータス↑)
 
-export interface AircraftDesign {
+export interface StaffMember {
   id: string;
   name: string;
-  category: 'regional' | 'narrowbody' | 'widebody' | 'freighter' | 'supersonic' | 'commuter';
-  version: string;
-  status: 'concept' | 'testing' | 'certified' | 'in_production' | 'discontinued';
-  createdAt: { year: number; month: number };
+  avatar: string; // ドット絵アバター識別子 (boy1, girl1, mecha, pilot, old, glasses...)
+  job: StaffJob;
+  level: number;
+  salary: number; // 月給 ($K)
   
-  // Fuselage Parameters
-  fuselageLength: number; // in meters (15 to 80)
-  fuselageDiameter: number; // in meters (2.2 to 6.8)
-  fuselageMaterial: FuselageMaterial;
-  passengerCapacity: number; // Max economy seating
-  cargoVolume: number; // m^3
-  cabinClassLayout: {
-    first: number;
-    business: number;
-    economy: number;
-  };
-
-  // Wing Parameters
-  wingspan: number; // in meters (12 to 85)
-  wingArea: number; // in m^2
-  sweepAngle: number; // degrees (0 to 45)
-  aspectRatio: number; // 6 to 14
-  wingletType: WingletType;
-  fuelCapacity: number; // in liters
-
-  // Propulsion
-  engineType: EngineType;
-  engineCount: number; // 2, 3, 4
-  enginePosition: EnginePosition;
-  thrustPerEngine: number; // kN (20 to 500)
-
-  // Empennage & Avionics
-  tailType: TailType;
-  avionicsTier: 1 | 2 | 3 | 4; // 1: Analog/Standard, 2: Glass Cockpit FBW, 3: Advanced Digital Twin FBW, 4: Autonomous AI Co-pilot
-
-  // Visual Customization
-  liveryColorPrimary: string;
-  liveryColorSecondary: string;
-
-  // Calculated Aerodynamic & Operating Specs
-  emptyWeight: number; // tonnes (OEW)
-  maxTakeoffWeight: number; // tonnes (MTOW)
-  maxPayload: number; // tonnes
-  cruiseMach: number; // Mach (0.5 to 2.2)
-  cruiseAltitude: number; // feet (20,000 to 55,000)
-  maxRange: number; // km (800 to 18,000)
-  stallSpeedKnots: number; // knots
-  takeoffRunwayReq: number; // meters (900 to 3500)
-  landingDistanceReq: number; // meters
-  liftToDragRatio: number; // L/D (12 to 24)
-  fuelBurnPerPkm: number; // Liters / 100 passenger-km
-  noiseLevelDb: number; // EPNdB (75 to 110)
-  carbonEmissionPerPkm: number; // g CO2 / pkm
-  reliabilityRating: number; // 0 - 100%
-  comfortRating: number; // 0 - 100
-
-  // Economic Economics
-  unitCost: number; // Millions USD to manufacture
-  listPrice: number; // Millions USD retail price
-  devCostTotal: number; // Millions USD spent in R&D
-  devProgress: number; // 0 - 100%
-  testFlightPassed: boolean;
-  windTunnelPassed: boolean;
-  certificationScore: number; // 0 - 100
-  totalBuilt: number;
-  totalDelivered: number;
+  // パラメータ
+  hp: number; // 現在の体力
+  maxHp: number; // 最大体力
+  design: number; // 設計力 (スピード・航続距離)
+  tech: number; // 技術力 (安全性・デバッグ速度)
+  sense: number; // センス (快適性・デザイン)
+  sales: number; // 営業力 (売上・ファン獲得)
+  
+  // 状態
+  state: 'working' | 'resting' | 'idea' | 'burning' | 'sleeping';
+  aura: boolean; // オーラ(情熱モード)中か
+  deskIndex: number; // 座席番号 (0〜7)
 }
 
-export interface ProductionLine {
+// 航空機タイプ
+export type AircraftCategory = 
+  | 'propeller'      // プロペラ連絡機
+  | 'commuter'       // 小型コミューター機
+  | 'regional_jet'   // リージョナルジェット
+  | 'mid_airliner'   // 中型ジェット旅客機
+  | 'jumbo_jet'      // 大型ジャンボ機
+  | 'supersonic'     // 超音速旅客機 (コンコルド風)
+  | 'luxury_biz'     // 超豪華プライベート機
+  | 'double_decker'  // 2階建て超巨大機 (A380風)
+  | 'seaplane'       // 水上飛行艇
+  | 'spaceplane';    // 次世代スペース旅客機
+
+// コンセプト (開発方針)
+export type AircraftConcept = 
+  | 'eco_fuel'       // 超低燃費エコ
+  | 'high_speed'     // 弾丸ハイスピード
+  | 'vip_luxury'     // VIP極上ラグジュアリー
+  | 'lcc_economy'    // LCC高密度コスパ
+  | 'island_hopper'  // 短滑走・離島フライト
+  | 'sightseeing'    // 絶景パノラマ観光
+  | 'silent_cabin'   // 静粛安眠フライト
+  | 'future_ai';     // AI全自動ハイテク
+
+// 開発中プロジェクト
+export interface AircraftProject {
   id: string;
   name: string;
-  assignedModelId: string | null;
-  capacityPerMonth: number;
-  automationLevel: 1 | 2 | 3 | 4; // 1: Manual Jig, 2: Semi-automated, 3: Robotic Pulsed Line, 4: Gigafactory AI
-  workers: number;
-  monthlyUpkeepCost: number; // Millions USD
-  currentMonthProgress: number; // 0 - 100%
-  backlogAircraftCount: number;
+  category: AircraftCategory;
+  concept: AircraftConcept;
+  leaderStaffId: string;
+  
+  // 開発進行状況 (0〜100)
+  progress: number;
+  phase: 'planning' | 'developing' | 'debugging' | 'reviewing' | 'completed';
+  
+  // 開発ポイント
+  speedPoints: number;    // 速度・航続
+  comfortPoints: number;  // 快適性
+  safetyPoints: number;   // 安全性
+  designPoints: number;   // デザイン
+  
+  // バグ数
+  bugs: number;
+  fixedBugs: number;
+  
+  // コスト・予算
+  budget: number;
+  spentFunds: number;
+  
+  // 審査・レビュー点数 (40点満点)
+  reviews?: {
+    critic1: { name: string; score: number; comment: string }; // 月刊エアライン
+    critic2: { name: string; score: number; comment: string }; // 週刊つばさ
+    critic3: { name: string; score: number; comment: string }; // 航空経済新聞
+    critic4: { name: string; score: number; comment: string }; // 辛口ベテラン機長
+    totalScore: number;
+    hallOfFame: boolean; // 32点以上で殿堂入り！
+  };
+  
+  // 販売実績
+  unitPrice: number; // 定価 ($M)
+  unitCost: number;  // 製造原価 ($M)
+  salesVolume: number; // 累計販売機数
+  revenue: number; // 累計売上高 ($M)
+  activeMonths: number; // 発売からの経過月数
+  isDiscontinued: boolean;
 }
 
-export interface AirlineCustomer {
+// 施設・オフィス家具
+export interface FacilityItem {
+  id: string;
+  name: string;
+  category: 'office' | 'relax' | 'tech' | 'decoration';
+  icon: string;
+  description: string;
+  cost: number;
+  maintenanceCost: number;
+  bonusType: 'hp_recovery' | 'design_boost' | 'tech_boost' | 'sense_boost' | 'aura_rate';
+  bonusValue: number;
+  unlocked: boolean;
+  count: number;
+}
+
+// エアライン顧客
+export interface AirlineClient {
   id: string;
   name: string;
   country: string;
-  flagEmoji: string;
-  type: 'fsc' | 'lcc' | 'regional' | 'cargo' | 'luxury';
-  fleetSize: number;
-  satisfaction: number; // 0 - 100
-  loyalty: number; // 0 - 100
-  preferredCategory: 'regional' | 'narrowbody' | 'widebody' | 'freighter' | 'supersonic' | 'commuter';
-  activeOrders: OrderContract[];
+  logo: string;
+  type: 'Flag Carrier' | 'Mega LCC' | 'Regional' | 'VIP Charter' | 'Cargo Alliance';
+  preferredCategory: AircraftCategory;
+  loyalty: number; // 0〜100
+  totalOrders: number;
 }
 
-export interface OrderContract {
-  id: string;
-  airlineId: string;
-  airlineName: string;
-  modelId: string;
-  modelName: string;
-  quantity: number;
-  deliveredQuantity: number;
-  unitAgreedPrice: number; // Millions USD
-  totalValue: number; // Millions USD
-  penaltyPerMonthDelay: number;
-  orderDate: { year: number; month: number };
-  targetDeliveryDate: { year: number; month: number };
-  status: 'active' | 'completed' | 'cancelled' | 'delayed';
-}
-
-export interface MarketRFP {
-  id: string;
-  airlineId: string;
-  airlineName: string;
-  airlineLogo: string;
-  airlineType: 'fsc' | 'lcc' | 'regional' | 'cargo' | 'luxury';
-  title: string;
-  description: string;
-  quantity: number;
-  targetSeats: number;
-  minRangeKm: number;
-  maxRunwayReqM: number;
-  maxBudgetPerPlane: number; // Millions USD
-  maxFuelBurnPerPkm: number;
-  preferredDeliveryYear: number;
-  expiresInMonths: number;
-  status: 'open' | 'bid_submitted' | 'awarded' | 'expired';
-}
-
-export interface TechNode {
-  id: string;
-  title: string;
-  category: 'aerodynamics' | 'materials' | 'propulsion' | 'avionics';
-  description: string;
-  cost: number; // Millions USD
-  durationMonths: number;
-  progressMonths: number;
-  unlocked: boolean;
-  researching: boolean;
-  prerequisites: string[];
-  effects: {
-    fuelEfficiencyBonus?: number; // e.g. +8%
-    liftToDragBonus?: number;
-    weightReductionPercent?: number; // e.g. -12%
-    costReductionPercent?: number;
-    reliabilityBonus?: number;
-    unlocksEngine?: EngineType;
-    unlocksMaterial?: FuselageMaterial;
-    unlocksWinglet?: WingletType;
-    unlocksAvionicsTier?: 2 | 3 | 4;
+// グランプリ・航空ショー
+export interface AirshowEvent {
+  year: number;
+  name: string;
+  theme: string;
+  targetCategory: AircraftCategory;
+  prizeMoney: number;
+  fameReward: number;
+  completed: boolean;
+  result?: {
+    awardName: string;
+    rank: 1 | 2 | 3 | 4;
+    userModelName: string;
   };
 }
 
-export interface FinancialRecord {
+// ニュース・トピックス
+export interface GameNews {
+  id: string;
   year: number;
   month: number;
-  revenue: number; // Delivery payments
-  rfpDeposits: number;
-  rdExpenses: number;
-  factoryUpkeep: number;
-  workerSalaries: number;
-  loanInterest: number;
-  netProfit: number;
-  cashEnding: number;
-}
-
-export interface GameEvent {
-  id: string;
   title: string;
   description: string;
-  category: 'market' | 'technology' | 'airshow' | 'crisis' | 'award';
-  date: { year: number; month: number };
-  impactType: 'fuel_price' | 'demand_surge' | 'reputation' | 'subsidy' | 'certification';
-  impactValue: number;
-  read: boolean;
+  type: 'boom' | 'award' | 'event' | 'airline' | 'market';
 }
 
-export interface CompetitorCompany {
-  id: string;
-  name: string;
-  country: string;
-  marketShare: number; // %
-  topModel: string;
-  reputation: number;
-  color: string;
-}
-
-export interface GameState {
+// 全体ゲームステート
+export interface KairoGameState {
   companyName: string;
-  ceoName: string;
-  gameYear: number;
-  gameMonth: number;
-  gameSpeed: number; // 0, 1, 2, 5
-  isPaused: boolean;
-  funds: number; // Millions USD
-  totalRevenue: number;
-  totalPlanesDelivered: number;
-  reputation: number; // 0 - 100
-  brandPrestige: number; // 0 - 100
-  creditRating: 'AAA' | 'AA' | 'A' | 'BBB' | 'BB' | 'B' | 'C' | 'D';
-  loans: {
-    principal: number;
-    interestRate: number; // annual %
-    monthlyPayment: number;
-    monthsRemaining: number;
-  }[];
+  year: number;
+  month: number;
+  week: 1 | 2 | 3 | 4;
+  funds: number; // 資金 ($M) (例: 50.0M)
+  researchPoints: number; // 研究ポイント (💡)
+  fame: number; // 知名度・名声 (⭐ 0〜1000)
+  fans: number; // ファン数 (👥)
+  officeLevel: 1 | 2 | 3 | 4; // オフィス規模 (1:ガレージ 2:プレハブ 3:ハイテク 4:メガタワー)
+  maxDesks: number; // 机の数 (3, 5, 6, 8)
   
-  aircraftModels: AircraftDesign[];
-  activeDesignId: string | null;
-  productionLines: ProductionLine[];
-  airlines: AirlineCustomer[];
-  contracts: OrderContract[];
-  activeRFPs: MarketRFP[];
-  techTree: TechNode[];
-  financialHistory: FinancialRecord[];
-  newsEvents: GameEvent[];
-  competitors: CompetitorCompany[];
+  // 社員一覧
+  staff: StaffMember[];
   
-  // Airshow Special Event
-  nextAirshowMonths: number;
-  airshowName: string;
+  // 開発中プロジェクト (nullなら開発待機中)
+  currentProject: AircraftProject | null;
+  
+  // 完成・販売中の歴代航空機一覧
+  completedAircraft: AircraftProject[];
+  
+  // 購入・設置済み施設アイテム
+  facilities: FacilityItem[];
+  
+  // 提携エアライン一覧
+  airlines: AirlineClient[];
+  
+  // ニュースログ
+  newsLog: GameNews[];
+  
+  // 過去の受賞歴
+  trophies: { year: number; title: string; modelName: string }[];
+  
+  // ゲーム速度 (0:一時停止 1:標準 2:高速 3:超高速)
+  gameSpeed: GameSpeed;
+  
+  // 統計
+  totalPlanesSold: number;
+  totalRevenueEarned: number;
+  hallOfFameCount: number;
 }
