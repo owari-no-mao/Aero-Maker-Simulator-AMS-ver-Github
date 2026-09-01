@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { StaffMember } from '../../types/game';
-import { TRAINING_MENU, SCOUT_CANDIDATES } from '../../data/gameData';
+import { TRAINING_MENU, SCOUT_CANDIDATES, JOB_INFO } from '../../data/gameData';
 import { retroSound } from '../../utils/audio';
 
 interface StaffManagerModalProps {
@@ -77,6 +77,18 @@ export const StaffManagerModal: React.FC<StaffManagerModalProps> = ({
           </div>
 
           <div className="flex items-center gap-2">
+            {/* 資金 & 研究P ステータス */}
+            <div className="hidden sm:flex items-center gap-2 bg-[#efebe9] border-2 border-[#bcaaa4] px-2.5 py-1 rounded-xl text-xs font-mono">
+              <div>
+                <span className="text-[9px] text-[#795548] font-bold block">手元資金</span>
+                <strong className="text-emerald-800 font-black">${funds.toFixed(1)}M</strong>
+              </div>
+              <div className="border-l border-[#bcaaa4] pl-2">
+                <span className="text-[9px] text-[#795548] font-bold block">研究P</span>
+                <strong className="text-cyan-800 font-black">💡{researchPoints}P</strong>
+              </div>
+            </div>
+
             <div className="flex bg-[#d7ccc8] p-1 rounded-xl">
               <button
                 onClick={() => {
@@ -117,7 +129,7 @@ export const StaffManagerModal: React.FC<StaffManagerModalProps> = ({
                 retroSound.playClick();
                 onClose();
               }}
-              className="w-8 h-8 rounded-full bg-[#d7ccc8] hover:bg-[#bcaaa4] font-bold text-[#3e2723] flex items-center justify-center border border-[#8d6e63]"
+              className="w-8 h-8 rounded-full bg-[#d7ccc8] hover:bg-[#bcaaa4] font-bold text-[#3e2723] flex items-center justify-center border border-[#8d6e63] cursor-pointer"
             >
               ✕
             </button>
@@ -139,11 +151,11 @@ export const StaffManagerModal: React.FC<StaffManagerModalProps> = ({
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <span className="text-2xl">🧑‍💻</span>
+                    <span className="text-2xl">{JOB_INFO[s.job]?.icon || '🧑‍💻'}</span>
                     <div>
                       <h4 className="text-xs font-black text-[#3e2723]">{s.name}</h4>
                       <span className="text-[10px] text-[#795548] font-bold">
-                        Lv.{s.level} {s.job.toUpperCase()}
+                        Lv.{s.level} {JOB_INFO[s.job]?.title || s.job}
                       </span>
                     </div>
                   </div>
@@ -195,32 +207,58 @@ export const StaffManagerModal: React.FC<StaffManagerModalProps> = ({
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[280px] overflow-y-auto p-1">
-              {TRAINING_MENU.map((tr) => (
-                <div
-                  key={tr.id}
-                  className="bg-white p-3 rounded-2xl border-2 border-[#d7ccc8] flex flex-col justify-between space-y-2"
-                >
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-black text-[#3e2723] flex items-center gap-1 font-['DotGothic16',sans-serif]">
-                        <span>{tr.icon}</span>
-                        <span>{tr.name}</span>
-                      </span>
-                      <div className="text-[10px] font-bold font-mono">
-                        <span className="text-red-600">${tr.cost}M</span> / <span className="text-cyan-600">💡{tr.rp}</span>
-                      </div>
-                    </div>
-                    <p className="text-[11px] text-slate-500 mt-1">{tr.desc}</p>
-                  </div>
+              {TRAINING_MENU.map((tr) => {
+                const fundsRemaining = funds - tr.cost;
+                const rpRemaining = researchPoints - tr.rp;
+                const canAfford = fundsRemaining >= 0 && rpRemaining >= 0;
 
-                  <button
-                    onClick={() => handleTrain(tr.id)}
-                    className="w-full py-1.5 bg-[#4caf50] hover:bg-[#388e3c] text-white text-xs font-black rounded-xl shadow-xs transition font-['DotGothic16',sans-serif]"
+                return (
+                  <div
+                    key={tr.id}
+                    className="bg-white p-3 rounded-2xl border-2 border-[#d7ccc8] flex flex-col justify-between space-y-2"
                   >
-                    受講する (${tr.cost}M & 💡{tr.rp})
-                  </button>
-                </div>
-              ))}
+                    <div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-black text-[#3e2723] flex items-center gap-1 font-['DotGothic16',sans-serif]">
+                          <span>{tr.icon}</span>
+                          <span>{tr.name}</span>
+                        </span>
+                        <div className="text-[10px] font-bold font-mono">
+                          <span className="text-red-600">${tr.cost}M</span> / <span className="text-cyan-600">💡{tr.rp}</span>
+                        </div>
+                      </div>
+                      <p className="text-[11px] text-slate-500 mt-1">{tr.desc}</p>
+                    </div>
+
+                    <div className="space-y-1">
+                      <div className="flex items-center justify-between text-[9px] font-mono px-1">
+                        <span className="text-slate-500">受講後残:</span>
+                        <span className="font-bold">
+                          <span className={fundsRemaining >= 0 ? 'text-emerald-700' : 'text-red-600'}>
+                            ${fundsRemaining.toFixed(1)}M
+                          </span>
+                          {' / '}
+                          <span className={rpRemaining >= 0 ? 'text-cyan-700' : 'text-red-600'}>
+                            💡{rpRemaining}P
+                          </span>
+                        </span>
+                      </div>
+
+                      <button
+                        onClick={() => handleTrain(tr.id)}
+                        disabled={!canAfford}
+                        className={`w-full py-1.5 text-xs font-black rounded-xl shadow-xs transition font-['DotGothic16',sans-serif] ${
+                          canAfford
+                            ? 'bg-[#4caf50] hover:bg-[#388e3c] text-white cursor-pointer'
+                            : 'bg-slate-300 text-slate-500 cursor-not-allowed'
+                        }`}
+                      >
+                        {canAfford ? `受講する ($${tr.cost}M & 💡${tr.rp})` : `資金/研究P不足`}
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
         )}
@@ -233,38 +271,71 @@ export const StaffManagerModal: React.FC<StaffManagerModalProps> = ({
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[300px] overflow-y-auto p-1">
-              {SCOUT_CANDIDATES.map((c, idx) => (
-                <div
-                  key={idx}
-                  className="bg-white p-3 rounded-2xl border-2 border-[#bcaaa4] space-y-2"
-                >
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h4 className="text-xs font-black text-[#3e2723]">{c.name}</h4>
-                      <span className="text-[10px] text-[#795548] font-bold">
-                        Lv.{c.level} {c.job.toUpperCase()}
-                      </span>
-                    </div>
-                    <span className="text-xs font-mono font-bold text-red-600">
-                      月給: ${c.salary}M
-                    </span>
-                  </div>
+              {SCOUT_CANDIDATES.map((c, idx) => {
+                const hireCost = c.salary * 2;
+                const fundsRemaining = funds - hireCost;
+                const canAfford = fundsRemaining >= 0 && staff.length < maxDesks;
 
-                  <div className="grid grid-cols-4 gap-1 text-[10px] font-mono text-center bg-[#efebe9] p-1 rounded-xl">
-                    <div>設:{c.design}</div>
-                    <div>技:{c.tech}</div>
-                    <div>セ:{c.sense}</div>
-                    <div>営:{c.sales}</div>
-                  </div>
-
-                  <button
-                    onClick={() => handleHire(c)}
-                    className="w-full py-1.5 bg-[#ff9800] hover:bg-[#f57c00] text-white text-xs font-black rounded-xl shadow-xs transition font-['DotGothic16',sans-serif]"
+                return (
+                  <div
+                    key={idx}
+                    className="bg-white p-3 rounded-2xl border-2 border-[#bcaaa4] space-y-2"
                   >
-                    スカウト・採用する (${(c.salary * 2).toFixed(1)}M)
-                  </button>
-                </div>
-              ))}
+                    <div className="flex items-start justify-between">
+                      <div className="flex items-center gap-2">
+                        <span className="text-2xl">{JOB_INFO[c.job]?.icon || '🧑‍💻'}</span>
+                        <div>
+                          <h4 className="text-xs font-black text-[#3e2723]">{c.name}</h4>
+                          <span className="text-[10px] text-[#795548] font-bold">
+                            Lv.{c.level} {JOB_INFO[c.job]?.title || c.job}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <span className="text-[10px] text-slate-400 block">契約金</span>
+                        <span className="text-xs font-mono font-bold text-red-600">
+                          ${hireCost.toFixed(1)}M
+                        </span>
+                        <span className="text-[9px] text-slate-500 block font-mono">
+                          月給: ${c.salary}M/月
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-4 gap-1 text-[10px] font-mono text-center bg-[#efebe9] p-1 rounded-xl">
+                      <div>設:{c.design}</div>
+                      <div>技:{c.tech}</div>
+                      <div>セ:{c.sense}</div>
+                      <div>営:{c.sales}</div>
+                    </div>
+
+                    <div className="space-y-1">
+                      <div className="flex items-center justify-between text-[9px] font-mono px-1">
+                        <span className="text-slate-500">採用後手元残金:</span>
+                        <strong className={fundsRemaining >= 0 ? 'text-emerald-700' : 'text-red-600'}>
+                          {fundsRemaining >= 0 ? `$${fundsRemaining.toFixed(1)}M` : `不足 (-$${Math.abs(fundsRemaining).toFixed(1)}M)`}
+                        </strong>
+                      </div>
+
+                      <button
+                        onClick={() => handleHire(c)}
+                        disabled={!canAfford}
+                        className={`w-full py-1.5 text-xs font-black rounded-xl shadow-xs transition font-['DotGothic16',sans-serif] ${
+                          canAfford
+                            ? 'bg-[#ff9800] hover:bg-[#f57c00] text-white cursor-pointer'
+                            : 'bg-slate-300 text-slate-500 cursor-not-allowed'
+                        }`}
+                      >
+                        {staff.length >= maxDesks
+                          ? 'デスク満席（オフィス増築が必要）'
+                          : canAfford
+                          ? `スカウト・採用する ($${hireCost.toFixed(1)}M)`
+                          : `資金不足`}
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
         )}

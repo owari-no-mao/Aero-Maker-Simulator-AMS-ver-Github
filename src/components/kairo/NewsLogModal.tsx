@@ -40,9 +40,9 @@ export const NewsLogModal: React.FC<NewsLogModalProps> = ({ newsLog, onClose }) 
               まだニュースはありません。
             </div>
           ) : (
-            newsLog.map((news) => (
+            newsLog.map((news, idx) => (
               <div
-                key={news.id}
+                key={`${news.id}-${idx}`}
                 className="bg-white p-3 rounded-2xl border-2 border-slate-200 shadow-xs flex items-start gap-3"
               >
                 <span className="text-2xl">

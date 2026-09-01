@@ -2,64 +2,140 @@
 
 @layer base {
   body {
-    font-family: 'Noto Sans JP', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    background-color: #f8fafc;
-    color: #0f172a;
+    font-family: 'M PLUS Rounded 1c', 'Noto Sans JP', sans-serif;
+    background-color: #87ceeb;
+    color: #332722;
     overflow-x: hidden;
   }
 }
 
-.font-hud {
-  font-family: 'Chakra Petch', sans-serif;
+/* Cute Pixel Sky & Pastel Backgrounds */
+.sky-cozy-spring {
+  background: linear-gradient(180deg, #74b9ff 0%, #a1c4fd 60%, #c2e9fb 100%);
 }
 
-.font-mono-tech {
-  font-family: 'JetBrains Mono', monospace;
+.sky-cozy-summer {
+  background: linear-gradient(180deg, #0984e3 0%, #74b9ff 50%, #81ecec 100%);
 }
 
-/* THI Technical White CAD Grid Background */
-.cad-grid {
-  background-color: #f8fafc;
-  background-size: 24px 24px;
-  background-image: 
-    linear-gradient(to right, rgba(15, 23, 42, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
+.sky-cozy-autumn {
+  background: linear-gradient(180deg, #e17055 0%, #fab1a0 60%, #ffeaa7 100%);
 }
 
-.cad-grid-dark {
-  background-color: #0f172a;
-  background-size: 24px 24px;
-  background-image: 
-    linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+.sky-cozy-winter {
+  background: linear-gradient(180deg, #6c5ce7 0%, #a29bfe 60%, #dfe6e9 100%);
 }
 
-/* THI Corporate Shadows & Glows */
-.shadow-thi {
-  box-shadow: 0 4px 20px -2px rgba(230, 0, 18, 0.15), 0 2px 6px -1px rgba(0, 0, 0, 0.06);
+/* Pixel dot grid pattern */
+.pixel-dot-grid {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.25) 2px, transparent 2px);
+  background-size: 16px 16px;
 }
 
-.shadow-soft {
-  box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05), 0 2px 6px -1px rgba(15, 23, 42, 0.03);
+/* Cute Toy/Candy 3D Button Shadows */
+.toy-btn-amber {
+  box-shadow: 0 4px 0 #b45309, 0 6px 10px rgba(0, 0, 0, 0.15);
+}
+.toy-btn-amber:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #b45309, 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
-/* Custom Scrollbar for CAD & Data tables */
+.toy-btn-blue {
+  box-shadow: 0 4px 0 #1d4ed8, 0 6px 10px rgba(0, 0, 0, 0.15);
+}
+.toy-btn-blue:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #1d4ed8, 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.toy-btn-emerald {
+  box-shadow: 0 4px 0 #047857, 0 6px 10px rgba(0, 0, 0, 0.15);
+}
+.toy-btn-emerald:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #047857, 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.toy-btn-pink {
+  box-shadow: 0 4px 0 #be185d, 0 6px 10px rgba(0, 0, 0, 0.15);
+}
+.toy-btn-pink:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #be185d, 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.toy-btn-purple {
+  box-shadow: 0 4px 0 #6d28d9, 0 6px 10px rgba(0, 0, 0, 0.15);
+}
+.toy-btn-purple:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #6d28d9, 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.toy-btn-wood {
+  box-shadow: 0 4px 0 #4e342e, 0 6px 10px rgba(0, 0, 0, 0.15);
+}
+.toy-btn-wood:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #4e342e, 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* Drifting clouds animation */
+@keyframes driftLeft {
+  0% {
+    transform: translateX(110vw);
+  }
+  100% {
+    transform: translateX(-20vw);
+  }
+}
+
+@keyframes driftRight {
+  0% {
+    transform: translateX(-20vw);
+  }
+  100% {
+    transform: translateX(110vw);
+  }
+}
+
+@keyframes floatBob {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(2deg);
+  }
+}
+
+.animate-cloud-slow {
+  animation: driftRight 65s linear infinite;
+}
+
+.animate-cloud-fast {
+  animation: driftRight 40s linear infinite;
+}
+
+.animate-balloon {
+  animation: floatBob 4s ease-in-out infinite;
+}
+
+/* Custom Cute Scrollbar */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: #fff8e7;
+  border-radius: 8px;
 }
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 3px;
+  background: #e2a873;
+  border-radius: 8px;
+  border: 2px solid #fff8e7;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #c6854d;
 }
 
-/* Range input styled for engineering sliders */
-input[type=range] {
-  accent-color: #e60012;
-}

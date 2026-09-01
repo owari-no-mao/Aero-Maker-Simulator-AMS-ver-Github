@@ -4,13 +4,13 @@ export type GameSpeed = 0 | 1 | 2 | 3;
 
 // 社員の職業
 export type StaffJob = 
-  | 'designer'    // 航空設計士 (設計力↑)
-  | 'engineer'    // エンジニア (技術力↑)
-  | 'interior'    // キャビンデザイナー (センス↑)
-  | 'pilot'       // テストパイロット (安全性・デバッグ↑)
-  | 'sales'       // 営業マン (販売力・契約↑)
-  | 'craftsman'   // 航空職人 (品質・全体バランス↑)
-  | 'director';   // 総合ディレクター (ひらめき・全ステータス↑)
+  | 'designer'         // 機体設計士 (設計力↑・スピード・航続距離)
+  | 'tech_researcher'  // 技術研究員 (研究力↑・先端技術・RP獲得)
+  | 'interior'         // キャビンデザイナー (センス↑・居住性・快適度)
+  | 'prod_tech'        // 生産技術者 (安全性・デバッグ・原価低減・安定量産)
+  | 'sales'            // 営業マネージャー (販売力・エアライン契約・ファン獲得)
+  | 'craftsman'        // 航空マイスター (匠の技・最高品質・総合力)
+  | 'director';        // 総合ディレクター (ひらめき・全ステータス・統括)
 
 export interface StaffMember {
   id: string;
@@ -94,13 +94,17 @@ export interface AircraftProject {
     hallOfFame: boolean; // 32点以上で殿堂入り！
   };
   
-  // 販売実績
+  // 販売実績・寿命・市場トレンド
   unitPrice: number; // 定価 ($M)
   unitCost: number;  // 製造原価 ($M)
   salesVolume: number; // 累計販売機数
   revenue: number; // 累計売上高 ($M)
   activeMonths: number; // 発売からの経過月数
+  marketLifespanMonths?: number; // 推定総販売寿命（ヶ月）
+  currentPopularity?: number; // 現在の市場需要度 (0〜100%)
   isDiscontinued: boolean;
+  hasEnteredGrandPrix?: boolean; // グランプリ出展済みフラグ (重複出展防止)
+  grandPrixAward?: string; // 受賞タイトル
 }
 
 // 施設・オフィス家具
@@ -128,6 +132,23 @@ export interface AirlineClient {
   preferredCategory: AircraftCategory;
   loyalty: number; // 0〜100
   totalOrders: number;
+  ordersByModel?: Record<string, number>; // 機種ID -> 発注機数
+}
+
+// 月次財務・収支レポート
+export interface MonthlyFinancialReport {
+  year: number;
+  month: number;
+  planeSalesCount: number;      // 今月納入機数
+  grossRevenue: number;         // 粗売上高 ($M)
+  planeProductionCost: number;  // 製造原価 ($M)
+  netSalesProfit: number;       // 販売粗利 ($M)
+  staffSalaries: number;        // 社員給与 ($M)
+  facilityMaintenance: number;  // 施設維持費 ($M)
+  monthlyNetProfit: number;     // 今月の純損益 ($M) (黒字/赤字)
+  closingBalance: number;       // 月末資金残高 ($M)
+  topSellingModel?: string;     // 今月のベストセラー機種
+  topBuyerAirline?: string;     // 今月の筆頭顧客エアライン
 }
 
 // グランプリ・航空ショー
@@ -184,11 +205,16 @@ export interface KairoGameState {
   // 提携エアライン一覧
   airlines: AirlineClient[];
   
+  // 財務・月次収支レポート履歴
+  financialHistory: MonthlyFinancialReport[];
+  lastMonthReport?: MonthlyFinancialReport;
+  
   // ニュースログ
   newsLog: GameNews[];
   
   // 過去の受賞歴
   trophies: { year: number; title: string; modelName: string }[];
+  lastGrandPrixYear?: number; // 最後にグランプリを開催・出展した年 (年1回限定)
   
   // ゲーム速度 (0:一時停止 1:標準 2:高速 3:超高速)
   gameSpeed: GameSpeed;
